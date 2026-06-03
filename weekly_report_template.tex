@@ -1,0 +1,749 @@
+%==============================================================================
+% 周报 LaTeX 模板
+% 基于 20240218 周报（祖丕壹）排版风格
+% 编译方式：xelatex
+%==============================================================================
+
+\documentclass[a4paper, 10pt]{article}
+
+%------------------------------------------------------------------------------
+% 页面布局
+%------------------------------------------------------------------------------
+\usepackage{geometry}
+\geometry{
+    a4paper,
+    left=2cm,
+    right=2cm,
+    top=2cm,
+    bottom=2cm,
+    headheight=15pt
+}
+
+%------------------------------------------------------------------------------
+% 字体与编码
+%------------------------------------------------------------------------------
+\usepackage[UTF8]{ctex}              % 中文支持（xelatex 编译）
+\usepackage{fontspec}                % 字体设置
+\setmainfont{Times New Roman}        % 英文字体
+\setCJKmainfont{SimSun}             % 中文宋体
+\setCJKsansfont{SimHei}             % 中文黑体（标题用）
+
+%------------------------------------------------------------------------------
+% 数学与符号
+%------------------------------------------------------------------------------
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}              % 增强数学排版
+\usepackage{stmaryrd}               % 逻辑符号（如 \llbracket）
+\DeclareMathOperator{\pts}{pts}
+\DeclareMathOperator{\Gen}{Gen}
+\DeclareMathOperator{\Kill}{Kill}
+\DeclareMathOperator{\Next}{Next}
+\DeclareMathOperator{\In}{In}
+\DeclareMathOperator{\Out}{Out}
+\DeclareMathOperator{\Assign}{Assign}
+\DeclareMathOperator{\DPLL}{DPLL}
+\DeclareMathOperator{\CDCL}{CDCL}
+\DeclareMathOperator{\CONFLICT}{CONFLICT}
+\DeclareMathOperator{\UNSAT}{UNSAT}
+\DeclareMathOperator{\SAT}{SAT}
+\DeclareMathOperator{\New}{New}
+\DeclareMathOperator{\Store}{Store}
+\DeclareMathOperator{\Load}{Load}
+\DeclareMathOperator{\VarPointsTo}{VarPointsTo}
+\DeclareMathOperator{\FieldPointsTo}{FieldPointsTo}
+\DeclareMathOperator{\EntryMethod}{EntryMethod}
+\DeclareMathOperator{\VCall}{VCall}
+\DeclareMathOperator{\Dispatch}{Dispatch}
+\DeclareMathOperator{\ThisVar}{ThisVar}
+\DeclareMathOperator{\Argument}{Argument}
+\DeclareMathOperator{\Parameter}{Parameter}
+\DeclareMathOperator{\MethodReturn}{MethodReturn}
+\DeclareMathOperator{\CallReturn}{CallReturn}
+\DeclareMathOperator{\Reachable}{Reachable}
+\DeclareMathOperator{\CallGraph}{CallGraph}
+
+%------------------------------------------------------------------------------
+% 表格与图形
+%------------------------------------------------------------------------------
+\usepackage{booktabs}               % 专业表格线
+\usepackage{tabularx}               % 自适应宽度表格
+\usepackage{multirow}               % 表格合并单元格
+\usepackage{array}                  % 表格列格式扩展
+\usepackage{graphicx}               % 插图
+\usepackage{tikz}                   % 绘图（蕴含图等）
+\usetikzlibrary{arrows, shapes, positioning, fit}
+
+%------------------------------------------------------------------------------
+% 交叉引用与链接
+%------------------------------------------------------------------------------
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks  = true,
+    linkcolor   = blue,
+    citecolor   = blue,
+    urlcolor    = blue,
+    pdftitle    = {周报},
+    pdfauthor   = {作者姓名},
+    unicode     = true,
+}
+
+%------------------------------------------------------------------------------
+% 页眉页脚
+%------------------------------------------------------------------------------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small \leftmark}
+\fancyhead[R]{\small \thepage / \pageref{LastPage}}
+\fancyfoot[C]{\small \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.0pt}
+
+%------------------------------------------------------------------------------
+% 目录深度
+%------------------------------------------------------------------------------
+\setcounter{tocdepth}{3}
+\setcounter{secnumdepth}{3}
+
+%------------------------------------------------------------------------------
+% 自定义环境
+%------------------------------------------------------------------------------
+\newtheorem{lemma}{引理}[section]
+\newtheorem{theorem}{定理}[section]
+\newtheorem{definition}{定义}[section]
+\newtheorem{example}{例}[section]
+
+\newenvironment{proofoutline}
+  {\paragraph{\textit{证明概要.}}}
+  {\hfill $\square$}
+
+%------------------------------------------------------------------------------
+% 代码与伪代码
+%------------------------------------------------------------------------------
+\usepackage{algorithm}
+\usepackage{algorithmicx}
+\usepackage{algpseudocode}
+\algrenewcommand\algorithmicrequire{\textbf{Input:}}
+\algrenewcommand\algorithmicensure{\textbf{Output:}}
+
+%------------------------------------------------------------------------------
+% 引用与参考文献
+%------------------------------------------------------------------------------
+\usepackage[numbers]{natbib}
+\bibliographystyle{plainnat}
+
+%------------------------------------------------------------------------------
+% 杂项
+%------------------------------------------------------------------------------
+\usepackage{lastpage}               % 引用末页
+\usepackage{parskip}                % 段落间距
+\setlength{\parskip}{6pt}
+\setlength{\parindent}{2em}         % 首行缩进
+\linespread{1.5}                    % 行距
+
+%------------------------------------------------------------------------------
+% 标题信息（用户自定义）
+%------------------------------------------------------------------------------
+\title{\textbf{\Huge 周\ 报}}
+\author{\textbf{作者姓名}}
+\date{\textbf{日期}}
+
+%==============================================================================
+\begin{document}
+%==============================================================================
+
+%------------------------------------------------------------------------------
+% 封面 / 标题页
+%------------------------------------------------------------------------------
+\maketitle
+\thispagestyle{empty}
+
+\vspace{2cm}
+\begin{center}
+    \LARGE \textbf{—— 静态分析与数理逻辑学习总结 ——}
+\end{center}
+
+\newpage
+
+%------------------------------------------------------------------------------
+% 目录
+%------------------------------------------------------------------------------
+\tableofcontents
+\newpage
+
+%------------------------------------------------------------------------------
+% 摘要
+%------------------------------------------------------------------------------
+\section*{摘要}
+\addcontentsline{toc}{section}{摘要}
+
+本次报告总结了过去几周的学习内容。静态分析部分包括对 Datalog 的总结归纳，
+概述了 Datalog 安全规则，以及一些经典的 Datalog 分析示例。数理逻辑部分重点
+深入学习了 DPLL 算法和 CDCL 算法的细节，概述了从 DP 算法到 DPLL 算法再到
+CDCL 算法的演进过程，总结了蕴含图、唯一蕴含点等概念，从理论上深入理解
+SAT 问题求解的经典算法。报告中还给出了一个关于无量词 $\Sigma_{\mathbb{Z}}$
+公式的引理的结构化归纳证明。
+
+\newpage
+
+%==============================================================================
+% 第一部分：静态分析
+%==============================================================================
+\section{静态分析学习总结}
+
+%------------------------------------------------------------------------------
+\subsection{基于约束的静态分析和 Datalog}
+
+%~~~~~~~~~~~~
+\subsubsection{Datalog 的引入}
+
+我们接触到的各种传统的静态分析都可以通过推理规则来进行描述。这些推理规则，
+就是程序分析的约束（constraint）。比如在指针分析中，我们对赋值语句 $y = x;$
+的分析规则就是
+\[
+    \frac{o_i \in \operatorname{pts}(x)}{o_i \in \operatorname{pts}(y)}.
+\]
+
+在之前的实验中，我们需要将像上面一样的规则转化为 Java 语句，然后才能构造出
+静态分析程序，对输入程序进行指针分析。
+
+像 Java、C 这样以高级"指令"的形式进行编程的语言，被称为\textbf{命令式程序设计语言}
+（Imperative Programming Languages, IPL）。程序设计者需要对程序的目的翻译并
+设计为一条条的"指令"，程序将严格按照设计者的指令执行。在命令式程序设计语言中，
+程序设计者对程序功能的正确性和可靠性负责。
+
+在像 SQL 这样的语言中，程序设计者只需要说明需要"做什么"，而不去关心具体"怎么做"，
+就能得到符合预期目的的程序。这样的编程语言就是\textbf{声明式编程语言}
+（Declarative Programming Languages, DPL）。程序功能的正确性和可靠性，由
+解释器来保证。
+
+Datalog 是一种声明式的逻辑程序设计语言，它是 Prolog 的一部分。最初，Datalog
+被用在数据库编程中，就像 SQL 一样。现在，Datalog 被应用在了声明式网络编程、
+大数据、云计算等领域，当然也包括程序分析。
+
+Datalog 可以用来描述静态分析中的各种约束（即分析规则）。但它和标准 SQL 一样
+都不是图灵完备（Turing-complete）语言。不过这不影响它依然是静态分析领域
+高效的一种工具。目前有许多 Datalog 解释器实现，如 Souffle、bddbddb、IRIS 等。
+
+%~~~~~~~~~~~~
+\subsubsection{Datalog 程序的输入输出及语法}
+
+Datalog 程序的输入是以\textbf{关系}（relation）的形式组织的。关系可以以表的
+形式存储和表达。比如在一般的数据流分析中，我们有
+\begin{align*}
+     & \Gen(n: \text{Node}, d: \text{Domain})  \\
+     & \Kill(n: \text{Node}, d: \text{Domain}) \\
+     & \Next(n: \text{Node}, m: \text{Node})
+\end{align*}
+三种输入关系，分别表示语句 $n$ 生成了数据流分析量 $d$，语句 $n$ 删除了
+数据流分析量 $d$，语句 $m$ 是语句 $n$ 紧邻的下一条语句。
+
+Datalog 的输出也以关系的形式组织。比如在一般的数据流分析中，我们有
+\begin{align*}
+     & \In(n: \text{Node}, d: \text{Domain})  \\
+     & \Out(n: \text{Node}, d: \text{Domain})
+\end{align*}
+两种输出关系，分别表述数据流分析量 $d$ 在语句 $n$ 的 In 集合中，数据流分析量
+$d$ 在语句 $n$ 的 Out 集合中。
+
+从输入关系到输出关系，需要通过定义约束（即分析规则）进行。比如在一般前向
+数据流分析中，我们有传递函数和 Meet 操作规则：
+\[
+    \Out[n] = (\In[n] - \Kill[n]) \cup \Gen[n], \qquad
+    \In[n] = \bigwedge_{m \text{ is a predecessor of } n} \Out[m].
+\]
+可以翻译为 Datalog 语句：
+\begin{align*}
+     & \Out(n, d) \text{:-} \In(n, d), \lnot \Kill(n, d). \\
+     & \Out(n, d) \text{:-} \Gen(n, d).                   \\
+     & \In(m, d) \text{:-} \Out(n, d), \Next(n, m).
+\end{align*}
+这些规则可以理解为"如果……那么……"的推理形式。单条规则中，逗号表示条件的合取
+（即进行与运算）。如果要进行条件析取，可以拆分为多条规则进行。
+
+一条规则的严格的语法形式可以用下面的文法描述：
+\begin{align*}
+    \text{Rule}       & \to \text{Relation}.                      \\
+    \text{Rule}       & \to \text{Relation \text{:-} Conditions}. \\
+    \text{Conditions} & \to \text{Condition}                      \\
+    \text{Conditions} & \to \text{Condition, Conditions}
+\end{align*}
+其中的 Relation 和 Condition 都可以通过关系来表达。
+
+%~~~~~~~~~~~~
+\subsubsection{Datalog 规则的限制}
+
+Datalog 只支持\textbf{安全规则}（safe rules）。如果一条规则中每一个变量都至少
+被某个关系的正出现（non-negated relation）所约束，那么这条规则就是安全的。
+这个判据可以这样理解：某个关系的正出现对应着输入或程序自己生成的一张表，
+这表一定是有限的，通过有限的表约束变量，使得符合条件的变量的数量也会是有限的。
+
+另一类不被允许的规则关乎规则自身的语义。比如
+\[
+    A(x) \text{:-} B(x), \lnot A(x)
+\]
+这样互相矛盾的规则也是不被 Datalog 所允许的。
+
+值得注意的是，在 Datalog 中，我们没有看到从关系中删除一个数据对的操作。
+我们可以说，Datalog 是单调的。由于一般静态分析中，所有分析量都是有限的，
+或者说在格上是有穷的，因此只要我们的规则设计合理安全，使用 Datalog 进行
+静态分析，最终都能够停止。
+
+%------------------------------------------------------------------------------
+\subsection{不同经典分析的 Datalog 示例}
+
+%~~~~~~~~~~~~
+\subsubsection{前向 Gen-Kill 数据流分析}
+
+\textbf{输入：}
+\begin{align*}
+     & \Gen(n: \text{Node}, d: \text{Domain})  \\
+     & \Kill(n: \text{Node}, d: \text{Domain}) \\
+     & \Next(n: \text{Node}, m: \text{Node})
+\end{align*}
+\textbf{输出：}
+\begin{align*}
+     & \In(n: \text{Node}, d: \text{Domain})  \\
+     & \Out(n: \text{Node}, d: \text{Domain})
+\end{align*}
+\textbf{规则：}
+\begin{align*}
+     & \Out(n, d) \text{:-} \In(n, d), \lnot \Kill(n, d). \\
+     & \Out(n, d) \text{:-} \Gen(n, d).                   \\
+     & \In(m, d) \text{:-} \Out(n, d), \Next(n, m).
+\end{align*}
+
+%~~~~~~~~~~~~
+\subsubsection{后向 Gen-Kill 数据流分析}
+
+\textbf{输入：} 同前向分析。\quad \textbf{输出：} 同前向分析。
+
+\textbf{规则：}
+\begin{align*}
+     & \In(n, d) \text{:-} \Out(n, d), \lnot \Kill(n, d). \\
+     & \In(n, d) \text{:-} \Gen(n, d).                    \\
+     & \Out(n, d) \text{:-} \In(m, d), \Next(n, m).
+\end{align*}
+
+%~~~~~~~~~~~~
+\subsubsection{上下文不敏感过程内指针分析}
+
+\textbf{输入：}
+\begin{align*}
+     & \New(x: \text{Variable}, o: \text{Object}) \quad // \; x = \text{new } T()          \\
+     & \Assign(x: \text{Variable}, y: \text{Variable}) \quad // \; x = y                   \\
+     & \Store(x: \text{Variable}, f: \text{Field}, y: \text{Variable}) \quad // \; x.f = y \\
+     & \Load(x: \text{Variable}, y: \text{Variable}, f: \text{Field}) \quad // \; x = y.f
+\end{align*}
+\textbf{输出：}
+\begin{align*}
+     & \VarPointsTo(v: \text{Variable}, o_i: \text{Object}) \quad // \; o_i \in \operatorname{pts}(v)                        \\
+     & \FieldPointsTo(o_i: \text{Object}, f: \text{Field}, o_j: \text{Object}) \quad // \; o_j \in \operatorname{pts}(o_i.f)
+\end{align*}
+\textbf{规则：}
+\begin{align*}
+     & \VarPointsTo(x, o) \text{:-} \New(x, o).                                  \\
+     & \VarPointsTo(x, o) \text{:-} \Assign(x, y), \VarPointsTo(y, o).           \\
+     & \FieldPointsTo(o_i, f, o_j) \text{:-}                                     \\
+     & \qquad \Store(x, f, y), \VarPointsTo(x, o_i), \VarPointsTo(y, o_j).       \\
+     & \VarPointsTo(x, o_j) \text{:-}                                            \\
+     & \qquad \Load(x, y, f), \VarPointsTo(y, o_i), \FieldPointsTo(o_i, f, o_j).
+\end{align*}
+
+%~~~~~~~~~~~~
+\subsubsection{上下文不敏感过程间指针分析}
+
+\textbf{输入：}
+\begin{align*}
+     & \EntryMethod(m: \text{Method}) \quad // \text{指定入口函数}                                \\
+     & \VCall(l: \text{Node}, x: \text{Variable}, k: \text{Method}) \quad // \text{虚调用}     \\
+     & \Dispatch(o: \text{Object}, k: \text{Method}, m: \text{Method}) \quad // \text{方法分发} \\
+     & \ThisVar(m: \text{Method}, \text{this}: \text{Variable})                             \\
+     & \Argument(l: \text{Node}, i: \text{Index}, a_i: \text{Variable})                     \\
+     & \Parameter(m: \text{Method}, i: \text{Index}, p_i: \text{Variable})                  \\
+     & \MethodReturn(m: \text{Method}, \text{ret}: \text{Variable})                         \\
+     & \CallReturn(l: \text{Node}, r: \text{Variable})
+\end{align*}
+此外还包括过程内的 $\New$、$\Assign$、$\Store$、$\Load$ 关系（带方法参数）。
+
+\textbf{输出：} 同过程内指针分析，另加
+\begin{align*}
+     & \Reachable(m: \text{Method}) \quad // \text{方法 } m \text{ 可达}                         \\
+     & \CallGraph(l: \text{Node}, m: \text{Method}) \quad // \text{在 } l \text{ 处实际调用了方法 } m
+\end{align*}
+
+\textbf{规则：}
+\begin{align*}
+     & \Reachable(m) \text{:-} \EntryMethod(m).                                                               \\
+     & \VarPointsTo(x, o) \text{:-} \Reachable(m), \New(x, o, m).                                             \\
+     & \VarPointsTo(x, o) \text{:-} \Assign(x, y), \VarPointsTo(y, o).                                        \\
+     & \FieldPointsTo(o_i, f, o_j) \text{:-}                                                                  \\
+     & \qquad \Store(x, f, y), \VarPointsTo(x, o_i), \VarPointsTo(y, o_j).                                    \\
+     & \VarPointsTo(y, o_j) \text{:-}                                                                         \\
+     & \qquad \Load(y, x, f), \VarPointsTo(x, o_i), \FieldPointsTo(o_i, f, o_j).                              \\
+     & \VarPointsTo(\text{this}, o), \Reachable(m), \CallGraph(l, m) \text{:-}                                \\
+     & \qquad \VCall(l, x, k), \VarPointsTo(x, o), \Dispatch(o, k, m), \ThisVar(m, \text{this}).              \\
+     & \VarPointsTo(p_i, o) \text{:-}                                                                         \\
+     & \qquad \CallGraph(l, m), \Argument(l, i, a_i), \Parameter(m, i, p_i), \VarPointsTo(a_i, o).            \\
+     & \VarPointsTo(r, o) \text{:-}                                                                           \\
+     & \qquad \CallGraph(l, m), \MethodReturn(m, \text{ret}), \VarPointsTo(\text{ret}, o), \CallReturn(l, r).
+\end{align*}
+
+\newpage
+
+%==============================================================================
+% 第二部分：数理逻辑
+%==============================================================================
+\section{数理逻辑学习总结}
+
+%------------------------------------------------------------------------------
+\subsection{DPLL 算法细节}
+
+DPLL（Davis-Putnam-Logemann-Loveland）算法是借助单元传播（Unit Propagation, UP），
+有时也称为布尔约束传播（Boolean Constraint Propagation, BCP）对 CNF 范式的
+SAT 问题进行求解的算法。它是对暴力搜索的一种优化算法，形式上类似于深度优先搜索算法。
+
+DPLL 算法演化自 DP（Davis-Putnam）算法，后者主要利用归结法（Resolution）来
+逐步消除变量。归结法和深度优先搜索本质上都是为了逐步消除公式中变量的个数，
+从而达到判定原始公式是否可满足的目的。而且 DP 算法和 DPLL 算法都用到了
+单元子句消除和单纯文字消除两个优化。
+
+%~~~~~~~~~~~~
+\subsubsection{单元子句和单纯文字}
+
+从原始 CNF 公式的视角来看，\textbf{单元子句}（unit clause）的定义是：一个除了
+某个文字未定义，其它文字都赋值为假的析取子句。如果考虑到算法的具体实现，在
+某一时刻，算法"看不到"那些赋值为假的文字，因此我们可以认为单元子句就是从
+算法"能够看到"的视角来看，只含一个文字的子句。
+
+单元子句中未定文字必须赋值为真，否则整个公式在不改变已有赋值时将不可满足。
+
+\textbf{单纯文字}（pure literal）的定义需要从算法的视角出发。单纯文字就是在
+某一赋值条件下，算法"看到"的公式中，只有正出现或只有负出现的文字。此时，将
+这些文字赋值为真，将能进一步缩小搜索空间，同时不改变公式的可满足性。
+
+%~~~~~~~~~~~~
+\subsubsection{DPLL 算法总体流程}
+
+DPLL 算法可以用一个函数递归来描述，它接受两个参数 $F$ 和 $I$。伪代码如下：
+
+\begin{algorithm}[H]
+    \caption{DPLL 算法}
+    \begin{algorithmic}[1]
+        \Function{DPLL}{$F, I$}
+        \Require{CNF 范式公式 $F$，当前赋值情况 $I$}
+        \Ensure{公式 $F$ 是否可满足}
+        \If{$F = \emptyset$}
+        \State \Return \textbf{真}
+        \EndIf
+        \If{$F$ 中包含空子句}
+        \State \Return \textbf{假}
+        \EndIf
+        \If{$U$ 是 $F$ 中的一个单元子句}
+        \State \Return \Call{DPLL}{$\Assign(U, F), I \wedge U$}
+        \EndIf
+        \If{$P$ 是 $F$ 中的一个单纯文字}
+        \State \Return \Call{DPLL}{$\Assign(P, F), I \wedge P$}
+        \EndIf
+        \State $V \gets \Call{ChooseLiteral}{F}$
+        \State \Return \Call{DPLL}{$\Assign(V, F), I \wedge V$} \textbf{或} \Call{DPLL}{$\Assign(\lnot V, F), I \wedge \lnot V$}
+        \EndFunction
+    \end{algorithmic}
+\end{algorithm}
+
+其中 $\Assign$ 的伪代码如下：
+
+\begin{algorithm}[H]
+    \caption{Assign 过程}
+    \begin{algorithmic}[1]
+        \Function{Assign}{$L, F$}
+        \Require{赋值为真的文字 $L$，待赋值 CNF 范式公式 $F$}
+        \Ensure{赋值整理后的 CNF 范式公式}
+        \State 基于公式 $F$，令 $L$ 为"真"，$\lnot L$ 为"假"，得到公式 $G$
+        \For{每个子句 $C \in G$}
+        \If{$C$ 是一个重言子句}
+        \State 将 $C$ 删去
+        \EndIf
+        \If{$C$ 中包含赋值为假的文字}
+        \State 将此文字从 $C$ 中删除
+        \EndIf
+        \EndFor
+        \State \Return $G$
+        \EndFunction
+    \end{algorithmic}
+\end{algorithm}
+
+%~~~~~~~~~~~~
+\subsubsection{DPLL 算法用到的数据结构}
+
+对于像 CNF 范式这样的逻辑公式，可以通过链表的形式组织数据结构。文字为最小单元，
+一条析取子句为一个由文字串成的双向链表，一条 CNF 范式公式为一个由析取子句串起来的
+双向链表。为了加快在整个公式中搜索某个文字的所有出现，可以在链表之上再添加以逻辑
+变量为索引的链表，构成类似稀疏矩阵十字链表的结构。这样，如果要在 $\Assign$ 方法中
+寻找某个赋值文字的所有出现，就不必遍历每个子句的每个文字，而是直接通过逻辑变量
+链表去寻找，时间开销大大降低。
+
+由于实际求解的公式中，文字和子句的数量往往是百万级以上的，因此进行搜索时每一步
+进行一次全数据结构备份来实现回溯是不现实的。由于赋值对逻辑公式结构的修改只限于
+指针指向的修改，因此我们可以将指针的修改记录到栈上，回溯时就像撤销一样按步恢复
+原来的链表结构。
+
+%~~~~~~~~~~~~
+\subsubsection{DPLL 算法优化方向}
+
+经验表明，DPLL 算法中 $\textsc{ChooseLiteral}()$ 函数的选取，对 SAT 问题求解的
+效率有着重要影响。常见的启发式策略包括：
+
+\begin{itemize}
+    \item \textbf{BOHM 启发式}：搜索的每一步都选择使
+          $(H_1(x), H_2(x), \ldots, H_n(x))$ 向量最大的 $x$，其中
+          \[
+              H_i(x) = \alpha \max\bigl(h_i(x), h_i(\lnot x)\bigr) + \beta \min\bigl(h_i(x), h_i(\lnot x)\bigr)
+          \]
+          每个 $h_i(x)$ 表示包含 $x$ 在内的具有 $i$ 个文字的未归结子句。
+          $\alpha$ 和 $\beta$ 可以启发式地确定，也可以固定为 $\alpha = 1, \beta = 2$。
+
+    \item \textbf{MOM 启发式}（Maximum Occurrences in clauses of Minimum Size）：
+          选择在极小子句中最常出现的文字。这种策略比较简单，易于实现。
+
+    \item \textbf{Jeroslow-Wang 启发式}：选择具有极大 score 值的文字，其中
+          \[
+              \operatorname{score}(L) = \sum_{L \in C \wedge C \in F} 2^{-|C|}
+          \]
+          这里 $C$ 是析取子句，$F$ 为具有 CNF 范式的待求解公式，$|C|$ 为子句
+          $C$ 中的文字数量。
+\end{itemize}
+
+除了 $\textsc{ChooseLiteral}()$ 函数的选取，对 DPLL 算法其他部分的改进也曾是
+研究的一个热点：
+
+\begin{itemize}
+    \item \textbf{预处理}：对输入的 CNF 范式逻辑公式进行简单的归结，去除冗余子句等操作。
+    \item \textbf{Look-ahead}：更多利用未知搜索空间的信息。
+    \item \textbf{Look-back}：利用搜索过程中的已知信息，尤其是冲突（conflict）来指导搜索路径的选择。
+          CDCL 算法就是 Look-back 优化的典型代表。
+\end{itemize}
+
+%------------------------------------------------------------------------------
+\subsection{CDCL 算法细节}
+
+CDCL 是对 DPLL 的一个重大优化。传统 DPLL 算法有两大缺陷：第一，它不能从已有
+冲突中学习到能够指导其有效搜索的信息；第二，它每次回溯只能回溯一层。CDCL
+克服了上述两大缺陷，大大提高了求解现实 SAT 问题的效率。
+
+%~~~~~~~~~~~~
+\subsubsection{CDCL 算法总体流程}
+
+CDCL 算法与 DPLL 算法相近，不同之处在于：单元传播发生冲突之后有个冲突分析的流程；
+搜索按决策分层（决策就是算法选一个变量随机猜测一个赋值，由单元传播导致的变量赋值
+不算作决策），回溯时可跨层回溯。
+
+典型 CDCL 算法的伪代码如下：
+
+\begin{algorithm}[H]
+    \caption{CDCL 算法}
+    \begin{algorithmic}[1]
+        \Function{CDCL}{$F, I$}
+        \Require{CNF 范式公式 $F$，当前赋值情况 $I$}
+        \Ensure{公式是否可满足}
+            \If{\Call{UnitPropagation}{$F, I$} == $\CONFLICT$}
+                \State \Return $\UNSAT$
+            \EndIf
+                \State $dl \gets 0$
+            \While{\textbf{not} \Call{AllVariablesAssigned}{$F, I$}}
+                \State $x \gets \Call{PickBranchingLiteral}{F, I}$
+                \State $dl \gets dl + 1$
+                \State $I \gets I \wedge x$
+                \If{\Call{UnitPropagation}{$F, I$} == $\CONFLICT$}
+                    \State $b \gets \Call{ConflictAnalysis}{F, I}$
+                    \If{$b < 0$}
+                        \State \Return \textbf{false}
+                    \Else
+                        \Call{BackTrack}{$F, I, b$}
+                        \State $dl \gets b$
+                    \EndIf
+                \EndIf
+            \EndWhile
+            \State \Return $\SAT$
+        \EndFunction
+    \end{algorithmic}
+\end{algorithm}
+
+其中，$\Call{UnitPropagation}{F, I}$ 表示反复利用单元传播的规则求解 $F$，
+直到无法求解为止。$\Call{ConflictAnalysis}{F, I}$ 分析最近的一次冲突，从中
+学习到新的子句并添加到 $F$ 中，然后返回最近的需要重新决策的决策层 $b$。
+
+%~~~~~~~~~~~~
+\subsubsection{蕴含图和子句学习}
+
+\textbf{蕴含图}（Implication Graph）是由赋值为真的文字以及一个特殊的文字 $\kappa$
+为节点所构成的有向无环图。每当一个新的文字因决策赋值为真时，这个文字对应的节点
+就添加到图上。每当单元传播得到一个新的文字赋值为真时，不仅这个文字对应的节点
+要添加到图上，还要添加从引起这个文字赋值的原始子句中剩余所有变量对应的节点到
+这个文字对应节点的边。
+
+如果单元传播发生了冲突，那么就添加一个节点 $\kappa$，并作引起冲突的子句的所有
+节点到 $\kappa$ 的边。
+
+蕴含图上的\textbf{冲突分割}（conflict cut）就是其点集的一个划分 $W = (A, B)$，
+使得 (1) $A \cup B = V(\Pi)$，(2) $A \cap B = \emptyset$，(3) 所有决策文字节点
+都在 $A$，(4) $\kappa \in B$。其中决策文字就是所有已赋值文字中，不由单元传播
+引发赋值的文字。
+
+我们令
+\[
+    R = \{ L \in A : \exists L'. \; L' \in B \wedge (L, L') \in E(\Pi) \},
+\]
+则 $R$ 称为该冲突切割的\textbf{原因集}（reason set）。由该冲突分割所学习到的
+子句就是
+\[
+    \bigvee_{L \in R} \lnot L.
+\]
+这个新学习到的子句的意义是，只要使这个子句满足，那么得到它的冲突就不会发生。
+
+为了使学习的子句能够带来尽可能好的效果，我们需要借助\textbf{唯一蕴含点}
+（Unique Implication Point, UIP）的概念：如果蕴含图 $\Pi$ 中某个节点 $U$
+为唯一蕴含点，设 $d$ 为最近一次决策的决策节点，那么 $d$ 到冲突节点 $\kappa$
+的所有路径都会经过 $U$。
+
+\textbf{第一唯一蕴含点}（First UIP）是使得冲突划分 $W = (A, B)$ 中集合 $A$
+尽可能大的唯一蕴含点。第一唯一蕴含冲突分割的集合 $B$ 是第一唯一蕴含节点到
+冲突节点路径上除第一唯一蕴含节点外的所有节点的集合。
+
+可以证明：设 $C_U$ 为以 $U$ 为唯一蕴含节点的唯一蕴含冲突分割学习到的子句，
+则 $C_U$ 中有且仅有一个文字属于最近的一个决策层。
+
+%~~~~~~~~~~~~
+\subsubsection{CDCL 算法核心理论总结}
+
+CDCL 算法区别于 DPLL 的三个核心创新点：
+
+\begin{enumerate}
+    \item \textbf{冲突分析}：通过蕴含图分析冲突原因，学习新子句。
+    \item \textbf{非时序回溯}：可以跨多层决策层回溯，而非逐层回退。
+    \item \textbf{决策分层}：明确区分"决策赋值"与"单元传播赋值"，按决策层管理搜索树。
+\end{enumerate}
+
+%------------------------------------------------------------------------------
+\subsection{一个关于无量词 $\Sigma_{\mathbb{Z}}$ 公式的引理的简要证明}
+
+\begin{lemma}[$\Sigma_{\mathbb{Z}}$ 公式的有限性引理]
+    考虑无量词的 $\Sigma_{\mathbb{Z}}$ 公式 $F$，其中 $\operatorname{free}(F) = \{y\}$，
+    $F$ 表示一个整数集合 $S$：
+    \[
+        S = \{ n \in \mathbb{Z} : F\{y \mapsto n\} \text{ is } \mathcal{T}_{\mathbb{Z}}\text{-valid} \}.
+    \]
+    那么 $S \cap \mathbb{Z}^+$ 和 $\mathbb{Z}^+ \setminus S$ 其中有且仅有一个为有限集合。
+\end{lemma}
+
+\begin{proofoutline}
+    首先 $\Sigma_{\mathbb{Z}} = \{\ldots, -2, -1, 0, 1, 2, \ldots,
+        -2\cdot, -1\cdot, 0\cdot, 1\cdot, 2\cdot, \ldots, +, -, =, >\}$.
+    一个 $\mathcal{T}_{\mathbb{Z}}$ 下的"原子谓词项"具有以下两种形式：
+    $a y = c$, $a y > c$，其中 $a$ 和 $c$ 为整数。
+
+    公式 $F$ 可以运用基本的代数运算法则，等价变换为以 $y$ 为自由变量的由
+    基本谓词项的交或并构成的命题公式。我们通过结构归纳证明 $S \cap \mathbb{Z}^+$
+    和 $\mathbb{Z}^+ \setminus S$ 其中必定有一个为有限集合（简称"有限集合性质"）。
+
+    \begin{enumerate}
+        \item \textbf{原子谓词项 $a y = c$} 对应的集合 $S_0$ 满足有限集合性质。
+              分 $a = 0$ 和 $a \neq 0$、$c = 0$ 和 $c \neq 0$ 讨论，
+              无论何种情形，$S_0 \cap \mathbb{Z}^+$ 和 $\mathbb{Z}^+ \setminus S_0$
+              一定有一个为有限集合。
+
+        \item \textbf{原子谓词项 $a y > c$} 对应的集合 $S_1$ 满足有限集合性质。
+              同样分情况讨论，无论何种情形，$S_1 \cap \mathbb{Z}^+$ 和
+              $\mathbb{Z}^+ \setminus S_1$ 一定有一个为有限集合。
+
+        \item \textbf{基本谓词项的否定}：如果 $P$ 对应集合 $S_P$ 满足有限集合性质，
+              则 $\lnot P$ 对应集合 $\mathbb{Z} \setminus S_P$ 也满足有限集合性质。
+
+        \item \textbf{合取}：若 $P$ 和 $Q$ 对应集合满足有限集合性质，则
+              $S_{P \wedge Q} = S_P \cap S_Q$ 也满足有限集合性质。
+
+        \item \textbf{析取}：若 $P$ 和 $Q$ 对应集合满足有限集合性质，则
+              $S_{P \vee Q} = S_P \cup S_Q$ 也满足有限集合性质。
+    \end{enumerate}
+
+    最后，如果 $S \cap \mathbb{Z}^+$ 和 $\mathbb{Z}^+ \setminus S$ 都是有限集合，
+    则它们的并 $(Z^+ \setminus S) \cup (S \cap Z^+) = Z^+$ 也是有限集合，
+    这是不可能的。因此其中必有且仅有一个为有限集合。
+\end{proofoutline}
+
+此引理可以证明 $\mathcal{T}_{\mathbb{Z}}$ 下的一阶逻辑公式 $\exists x.\; y = 2x$
+没有等价的无量词的 $\Sigma_{\mathbb{Z}}$ 公式，因为该一阶逻辑公式对应的整数集合
+$S$ 会使 $S \cap \mathbb{Z}^+$ 和 $\mathbb{Z}^+ \setminus S$ 都是无限集合。
+
+\newpage
+
+%==============================================================================
+% 第三部分：总结与展望
+%==============================================================================
+\section{总结和未来学习工作规划}
+
+在上回学习约束求解公开课时，我对 DPLL 算法和 CDCL 算法的理解仍然是很模糊的，
+也曾尝试反复回看这部分内容，不过效果不太好。后来在尝试阅读算法最初发布的论文
+和几篇关于 SAT 求解器的文章之后，才敢说是略微明白这些算法背后的原理。目前，
+对于 CDCL 算法如何实现不直接建蕴含图找到第一蕴含点背后的原理还需要深入学习。
+对于如何高效实现基于 DPLL 或 CDCL 算法的 SAT 求解器，可能还需要学习一个简单的
+求解器实现（许多学者推荐从 MiniSAT 入手）。
+
+接下来，我将继续学习静态分析更加深入的内容，继续理解掌握 IFDS。同时我将继续
+学习 \textit{The Calculus of Computation} 后续章节的内容。在计算理论方面，
+继续学习 NP 问题相关理论。对于 SAT 求解，我将在这几周学习的基础上进一步探索
+其实现的细节和优化的方向。
+
+%------------------------------------------------------------------------------
+% 参考文献
+%------------------------------------------------------------------------------
+\newpage
+\phantomsection
+\addcontentsline{toc}{section}{参考文献}
+
+\begin{thebibliography}{99}
+    \bibitem{DP60}
+    Martin Davis, Hilary Putnam.
+    \textit{A Computing Procedure for Quantification Theory}.
+    Journal of the ACM, Volume 7, Issue 3, pp. 201--215, July 1960.
+
+    \bibitem{Mar99}
+    Joao Marques-Silva.
+    \textit{The Impact of Branching Heuristics in Propositional Satisfiability Algorithms}.
+    EPIA'99, LNAI 1695, pp. 62--74, Springer-Verlag Berlin Heidelberg, 1999.
+
+    \bibitem{MLM08}
+    Joao Marques-Silva, Ines Lynce, Sharad Malik.
+    \textit{Conflict-Driven Clause Learning SAT Solvers}.
+    Handbook of Satisfiability, Chapter 4, IOS Press, 2008.
+
+    \bibitem{MTKW18}
+    David Maier, K. Tuncay Tekle, Michael Kifer, David S. Warren.
+    \textit{Datalog: Concepts, History, and Outlook}.
+    Declarative Logic Programming: Theory, Systems, and Applications, Chapter 1, p. 17, September 2018.
+\end{thebibliography}
+
+%------------------------------------------------------------------------------
+% 修订记录
+%------------------------------------------------------------------------------
+\newpage
+\section*{修订记录}
+\addcontentsline{toc}{section}{修订记录}
+
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{l l X}
+        \toprule
+        \textbf{修订日期} & \textbf{版本} & \textbf{修订内容}                                   \\
+        \midrule
+        2024-02-15    & 0.5         & 从 OneNote 整理得到 .docx 文档                         \\
+        2024-02-17    & 0.6         & 删去未完成的计算理论部分和 IFDS 部分的内容，
+        重新修改了 2.2.2 节的一些叙述，添加 2.3 内容，创建摘要和总结                                          \\
+        2024-02-18    & 1.0         & 将 2.3 节证明的大段文字改为表格，修改了证明中的重大缺陷，排版，检查，输出 .pdf 文档 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+%==============================================================================
+\end{document}
+%==============================================================================
